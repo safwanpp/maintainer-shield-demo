@@ -1,0 +1,28 @@
+name: maintainer-shield
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize]
+  issues:
+    types: [opened]
+permissions:
+  contents: read
+  checks: read
+  statuses: read
+  issues: write
+  pull-requests: write
+concurrency:
+  group: shield-${{ github.event.pull_request.number || github.event.issue.number }}
+jobs:
+  shield:
+    runs-on: ubuntu-latest
+    steps:
+      # Builds the Action from source until v1 is released. This is never the PR's code.
+      - uses: actions/checkout@v7
+        with:
+          repository: safwanpp/maintainer-shield
+          ref: 1ed68431e8d03b8672bc8e3589056ed2dec505a5
+          path: shield
+          persist-credentials: false
+      - run: npm ci && npm run build
+        working-directory: shield
+      - uses: ./shield
